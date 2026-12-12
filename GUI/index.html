@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Talko MEA8000 — Vocabulary editor</title>
+  <script defer src="editor.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #151719;
+      --surface: #1d2023;
+      --input: #17191c;
+      --border: #555a61;
+      --line: #373c42;
+      --text: #f2f3f4;
+      --muted: #c1c4c9;
+      --accent: #ffbe65;
+      --accent-ink: #22180d;
+      font: 16px/1.45 system-ui, sans-serif;
+      background: var(--background);
+      color: var(--text);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(100% - 64px, 1280px); margin: 0 auto; padding: 28px 0 48px; }
+    header, .toolbar, .connection, .actions, .bank-picker {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header, .toolbar { justify-content: space-between; border-bottom: 1px solid var(--border); }
+    header { padding-bottom: 20px; }
+    h1 { font-size: clamp(1.35rem, 2.4vw, 1.95rem); margin: 0; letter-spacing: -.025em; }
+    h1 span { font-weight: 400; }
+    .versions { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 6px 0 0; color: var(--muted); font-size: .82rem; }
+    .toolbar { padding: 22px 0; }
+    .connection { flex-wrap: wrap; justify-content: flex-end; }
+    .connection-state { color: var(--muted); font-size: .875rem; }
+    button, input, textarea { font: inherit; }
+    button {
+      min-height: 42px; padding: 8px 16px; border-radius: 5px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: .875rem; font-weight: 650; cursor: pointer;
+    }
+    button:hover:not(:disabled) { border-color: var(--accent); }
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 3px;
+    }
+    button:disabled { opacity: .47; cursor: default; }
+    .primary, .bank-picker [aria-pressed="true"] {
+      background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
+    }
+    .primary:hover:not(:disabled) { background: #ffd094; }
+    .outline { border-color: var(--accent); color: var(--accent); }
+    .bank-picker { gap: 8px; }
+    .bank-picker button { min-width: 56px; font-size: .95rem; }
+    .workspace {
+      margin-top: 24px; display: grid; grid-template-columns: minmax(170px, 24%) minmax(0, 1fr);
+      border: 1px solid var(--border); border-radius: 6px; background: var(--surface);
+    }
+    .slots { list-style: none; margin: 0; padding: 0; border-right: 1px solid var(--border); }
+    .slots li + li { border-top: 1px solid var(--line); }
+    .slots button {
+      display: grid; grid-template-columns: 3ch minmax(0, 1fr); gap: 16px;
+      width: 100%; border: 0; border-radius: 0; min-height: 35px;
+      padding: 6px 15px; background: transparent; text-align: left; font-weight: 500;
+    }
+    .slots button:focus-visible { outline-offset: -3px; }
+    .slots button:hover:not(:disabled) { background: #2a2e32; }
+    .slots button[aria-pressed="true"], .slots button[aria-pressed="true"]:hover {
+      background: #554027; box-shadow: inset 3px 0 var(--accent);
+    }
+    .slots button[aria-pressed="true"] .slot-number { color: #ffd296; }
+    .slot-number { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .slot-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .empty { color: var(--muted); }
+    .inspector { min-width: 0; padding: 16px 26px 24px; }
+    h2 { font-size: 1.55rem; margin: 0 0 16px; padding-bottom: 9px; border-bottom: 1px solid var(--border); }
+    label { display: block; margin-bottom: 6px; font-size: .93rem; font-weight: 600; }
+    .word-form { display: flex; align-items: stretch; gap: 12px; margin-bottom: 20px; }
+    input, textarea {
+      width: 100%; min-width: 0; padding: 10px 12px; color: var(--text);
+      background: var(--input); border: 1px solid #70757e; border-radius: 5px;
+    }
+    .word-form button { flex-shrink: 0; }
+    .word-form .respelling { flex: 1; min-width: 0; }
+    .slot-label-input { margin-bottom: 12px; }
+    textarea { min-height: 150px; resize: vertical; display: block; font-family: ui-monospace, monospace; }
+    .commands { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .commands .command {
+      min-height: 34px; padding: 5px 10px; border-color: var(--command-border);
+      background: var(--command-bg); color: var(--command-ink); font-size: .8rem;
+    }
+    .command.timing { --command-border: #476781; --command-bg: #253646; --command-ink: #bde1ff; }
+    .command.voice { --command-border: #6d5790; --command-bg: #382d49; --command-ink: #e2cdff; }
+    .command.level { --command-border: #496e64; --command-bg: #273c37; --command-ink: #b7eee0; }
+    .commands .command:hover:not(:disabled) { border-color: var(--command-ink); }
+    .count { color: var(--muted); font-size: .875rem; margin: 6px 0 16px; text-align: right; }
+    .inspector .actions { margin-bottom: 24px; }
+    .inspector .primary { min-width: 115px; }
+    .status {
+      color: var(--muted); border-top: 1px solid var(--border); padding-top: 14px;
+      margin: 0; min-height: 39px; font-size: .9rem; overflow-wrap: anywhere;
+    }
+    .status[data-error="true"], .count[data-error="true"] { color: #ffad9e; }
+    .phoneme-picker { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .phoneme-picker summary { width: fit-content; font-weight: 650; cursor: pointer; }
+    .phoneme-picker summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .phoneme-group { display: grid; grid-template-columns: 95px minmax(0, 1fr); gap: 10px; margin-top: 10px; }
+    .phoneme-group h3 { margin: 6px 0 0; color: var(--muted); font-size: .82rem; font-weight: 600; }
+    .phoneme-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(47px, 1fr)); gap: 5px; }
+    .phoneme-keys button {
+      min-width: 0; min-height: 32px; padding: 5px 2px; border-color: #515963;
+      background: var(--input); font-family: ui-monospace, monospace; font-size: .8rem;
+    }
+    .phoneme-keys button:hover:not(:disabled) { background: #2a2e32; }
+    @media (min-width: 1000px) and (min-height: 850px) {
+      main { width: min(100% - 64px, 1430px); padding-top: 24px; }
+      header { padding-bottom: 23px; }
+      h1 { font-size: 2.1rem; }
+      .toolbar { padding-block: 26px; }
+      .connection, .actions { gap: 18px; }
+      .connection-state, .inspector label, .count, .status { font-size: 1rem; }
+      .connection button, .toolbar .actions button, .inspector .actions button, .word-form button {
+        min-height: 48px; padding-inline: 22px; font-size: .95rem; text-transform: uppercase;
+      }
+      .toolbar .actions button, .inspector .actions button { min-width: 145px; }
+      .bank-picker { gap: 10px; }
+      .bank-picker button { min-width: 76px; min-height: 48px; }
+      .workspace { margin-top: 28px; grid-template-columns: minmax(170px, 24.5%) minmax(0, 1fr); }
+      .slots button { min-height: 42px; padding-inline: 18px; font-size: 1rem; }
+      .inspector { padding: 18px 28px 26px 30px; }
+      h2 { font-size: 1.85rem; }
+      .word-form { gap: 19px; margin-bottom: 23px; }
+      input, textarea { font-size: 1.08rem; }
+      textarea { min-height: 180px; }
+      .count { margin: 8px 0 21px; }
+      .inspector .actions { margin-bottom: 30px; }
+    }
+    @media (max-width: 760px) {
+      main { width: calc(100% - 32px); padding: 18px 0 28px; }
+      header, .toolbar { flex-wrap: wrap; gap: 12px; }
+      .connection { justify-content: flex-start; }
+      .workspace { grid-template-columns: minmax(98px, 30%) minmax(0, 1fr); }
+      .inspector { padding: 12px; }
+      .word-form { flex-wrap: wrap; gap: 8px; }
+      .word-form .respelling { flex-basis: 100%; }
+      .slots button { gap: 6px; padding-inline: 8px; min-height: 40px; }
+      .bank-picker button { min-width: 44px; padding-inline: 10px; }
+      .commands .command { min-height: 40px; }
+      .phoneme-group { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+      .phoneme-keys { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
+      .phoneme-keys button { min-height: 40px; }
+      button { padding-inline: 11px; }
+    }
+    @media (max-width: 375px) {
+      .inspector .actions { flex-wrap: wrap; }
+      .connection, .actions { gap: 8px; }
+    }
+    .toolbar, .actions { flex-wrap: wrap; }
+    .bank-row { display:flex; gap:16px; align-items:center; }
+    #display { background:#0b0c0e; width:45px; height:58px; border-radius:5px; padding:6px; }
+    .toolbar .actions button { min-width:0; padding-inline:13px; font-size:.84rem; }
+    .bank-picker button { min-width:58px; }
+    .toolbar { padding:14px 0; }
+    textarea { min-height:82px; font-size:1.15rem; color:#ffdaaa; }
+    .word-form, .inspector .actions { margin-bottom:14px; }
+    .phoneme-keys { grid-template-columns: repeat(auto-fill, minmax(51px, 1fr)); }
+    .phoneme-keys button span { display:block; font-family:system-ui,sans-serif; color:var(--muted); font-size:.75rem; }
+    .phoneme-keys button { font-size:1rem; color:var(--accent); }
+    @media(max-width:670px) {
+      .workspace { display:block; }
+      .slots { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border-right:0; }
+      .slots button { grid-template-columns:24px minmax(0,1fr); }
+      .bank-row { gap:8px; width:100%; }
+      .bank-picker { flex:1; gap:4px; }
+      .bank-picker button { flex:1; min-width:0; padding:6px 2px; }
+      .actions { gap:6px; }
+      .toolbar .actions button { padding-inline:8px; }
+      .inspector .primary { min-width:0; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Talko MEA8000 <span>— Vocabulary editor</span></h1>
+        <p class="versions"><span>GUI <span id="guiVersion"></span></span><span>Firmware <span id="firmwareId">—</span></span></p>
+      </div>
+      <div class="connection">
+        <span id="connectionState" class="connection-state">Disconnected</span>
+        <button id="connect" class="outline" type="button">Connect</button>
+        <button id="disconnect" type="button" disabled>Disconnect</button>
+      </div>
+    </header>
+    <div class="toolbar">
+      <div class="bank-row">
+        <svg id="display" viewBox="0 0 52 86" role="img" aria-label="Panel display">
+          <path d="M10 6H42 M45 10V39 M45 47V76 M42 80H10 M7 76V47 M7 39V10 M10 43H42" stroke="#382325" stroke-width="6"/>
+          <path id="segments" stroke="#ff574e" stroke-width="6"/>
+        </svg>
+        <div class="bank-picker" id="banks" role="group" aria-label="User banks"></div>
+      </div>
+      <div class="actions">
+        <button id="examples" type="button">Load examples</button>
+        <button id="importTxt" type="button">Import TXT</button>
+        <input id="file" type="file" hidden accept=".txt">
+        <button id="exportTxt" type="button">Export TXT</button>
+        <button class="primary" id="read" type="button" disabled>Read bank</button>
+        <button id="save" type="button" disabled>Save bank</button>
+      </div>
+    </div>
+    <div class="workspace">
+      <ol class="slots" id="slots" aria-label="Bank slots"></ol>
+      <section class="inspector" aria-labelledby="slotHeading">
+        <h2 id="slotHeading">Slot 01</h2>
+        <div class="slot-label-input">
+          <label for="word">Phrase or slot name · 32 UTF-8 bytes</label>
+          <input id="word" type="text" autocomplete="off" spellcheck="false">
+        </div>
+        <label for="respelling">French text <span class="empty">(optional, for pronunciation)</span></label>
+        <div class="word-form">
+          <input class="respelling" id="respelling" type="text" autocomplete="off" spellcheck="false"
+                 placeholder="Use the phrase above">
+          <button class="outline" id="convert" type="button">Suggest glyphs</button>
+        </div>
+        <label for="phonemes">Mea glyphs <span class="empty">· case sensitive</span></label>
+        <textarea id="phonemes" spellcheck="false" autocomplete="off" aria-describedby="count"
+                  placeholder="bOjwr"></textarea>
+        <div class="commands" id="commands" role="group" aria-label="Insert pitch, timing or gate"></div>
+        <p class="count" id="count"></p>
+        <div class="actions">
+          <button class="primary" id="preview" type="button" disabled>Preview</button>
+          <button id="stop" type="button" disabled>Stop</button>
+          <button id="clear" type="button">Clear slot</button>
+        </div>
+        <p class="status" id="status" role="status">Type a phrase or load examples. Connect a Talko MEA8000 1.1 to listen and save.</p>
+        <details class="phoneme-picker" open>
+          <summary>Phonemes and pauses</summary>
+          <div id="phonemePalette"></div>
+        </details>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

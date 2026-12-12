@@ -1,6 +1,6 @@
-# Vocabulary — MEA8000 1.0
+# Vocabulary — MEA8000 1.1
 
-Items are listed in SOUND order. After bank 9, turn the encoder through C, E, b and n.
+Items are listed in SOUND order. After bank 9, turn the encoder through C, E, b and n, followed by U1 to U5.
 Bank 6 retains its first seven entries and adds eleven constructed numbers and two phrases.
 
 ## Bank 0 — French words
@@ -308,3 +308,7 @@ One click past C. SOUND selects these words from left to right.
 
 1. OUI — SOUND left half
 2. NON — SOUND right half
+
+## User banks U1 to U5
+
+Each bank has ten writable positions. Choose a bank and click Connect in the [vocabulary editor](https://deladriere.github.io/Talko_MEA8000/GUI/) to read the slots from Talko. The example phrases load only on request.

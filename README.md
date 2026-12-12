@@ -1,18 +1,35 @@
-# Talko MEA8000 1.0
+# Talko MEA8000 1.1
 
-Speech and live formant synthesis for the Polaxis Talko 2 (RP2040). The encoder selects 13 speech banks with 258 selections and a continuous vowel synthesizer on bank 9.
+Firmware for the Polaxis Talko 2 (RP2040). Play 258 factory selections across 13 speech banks, use the live vowel synth in bank 9 and save **50 custom phrases** in banks **U1 to U5**.
 
-[Download the 1.0 firmware for Talko 2](https://github.com/deladriere/Talko_MEA8000/releases/download/v1.0/Talko_MEA8000-1.0.uf2) · [Release files](https://github.com/deladriere/Talko_MEA8000/releases/tag/v1.0) · [Talko App Store](https://www.polaxis.be/talko-alternative-firmwares/) · [User manual](https://www.polaxis.be/talko-mea8000-user-manual/)
+[Talko App Store](https://www.polaxis.be/talko-alternative-firmwares/) · [Vocabulary editor](https://deladriere.github.io/Talko_MEA8000/GUI/) · [User manual](https://www.polaxis.be/talko-mea8000-user-manual/) · [Release files](https://github.com/deladriere/Talko_MEA8000/releases/tag/v1.1)
 
-## Install
+## Install and play
 
-Connect Talko 2 by USB. Hold BOOTSEL, press and release RESET, then release BOOTSEL when the RPI-RP2 drive appears. Copy the UF2 to that drive. Talko restarts and says « un point zéro ».
+Choose **Talko MEA8000** in the [Talko App Store](https://www.polaxis.be/talko-alternative-firmwares/) and click **Install**. At startup, the voice says « un point un ». The display shows 1, the dot, then 1. The rear LED flashes red, blue and green once each.
 
-## Play
+Select bank 0 with SOUND fully left, SPEED and PITCH at noon and FX fully left. Press SPEAK to hear BONJOUR. Hold ERROR during the word and turn PITCH to play the captured frame as a note. In bank 9, hold SPEAK with MODE in the middle and sweep SOUND through the vowels.
 
-Start on bank 0 with SOUND fully left, SPEED and PITCH at noon, and FX fully left. Press SPEAK to hear BONJOUR. Hold ERROR during the word and turn PITCH to play the captured frame as a note. In bank 9, hold SPEAK with the mode switch in the middle and sweep SOUND through the vowels.
+After bank 9 come C (Citroën), E (Électronique), b (ZÉRO / UN), n (OUI / NON), then the five user banks. [Playing guide](docs/Manual.html) · [Factory vocabulary in SOUND order](docs/VOCABULARY.md)
 
-After bank 9, the display shows C for the Citroën bank, E for Électronique, b for ZÉRO / UN and n for OUI / NON. The two-word banks switch near the middle of SOUND. USB serial sends the word when it starts and again on each repeat. Connect at 115200 baud. [Playing guide](docs/Manual.html) · [Complete vocabulary in knob order](docs/VOCABULARY.md)
+## New in 1.1
+
+1. Open the [vocabulary editor](https://deladriere.github.io/Talko_MEA8000/GUI/) in desktop Chrome or Edge. Connect Talko by USB and click **Connect** to read the selected bank. The editor uses Web Serial and also runs from the local `GUI/index.html`.
+2. Pick a slot in U1 to U5. Enter **Bonjour**, choose **Suggest glyphs**, then **Preview**. The French spelling rules are approximate. Edit the case-sensitive glyphs by ear. A label uses up to 32 UTF-8 bytes and a phrase up to 128 ASCII glyphs.
+3. **Save bank** writes all ten slots while playback is idle. **Read bank** restores the saved slots. Back up each bank with **Export TXT**. **Import TXT** accepts these backups and one glyph line per slot from Mea SD files. Save each changed bank separately.
+4. Turn the encoder past n. U appears for 100 ms on entry. Subsequent clicks show the digit immediately. After one second the display alternates U for 300 ms and the digit for 1200 ms. SOUND or CV selects one of ten fixed positions. Empty slots are silent.
+
+Try `a/e/i/o/u`. Each accepted trigger advances one fragment and wraps after the last. Left MODE finishes the fragment, middle cuts on release and right loops the fragment while held. Preview skips the waits. Use the apostrophe and underscore for rising and falling pitch increments, `=` to reset the increment, `+` and `-` for duration, and `?` for whisper. A semicolon gives 32 ms of silence and a period or space gives 64 ms at default settings.
+
+## Implementation and USB
+
+Core 0 handles panel scanning, USB and the PWM output interrupt. Core 1 synthesizes at 8 kHz and interpolates to 32 kHz. The audio output uses GPIO 1, gate GPIO 2, encoder GPIO 3/4 with push on 13, display GPIO 5–12, MODE 14/15, ERROR 0, LED 16 and SOUND, FX, SPEED, PITCH on ADC pins 26–29.
+
+The 64 KiB LittleFS partition stores separate `/mea-U1.bank` through `/mea-U5.bank` files. A write uses a temporary file with a format identifier and CRC, checks it by reading it back and renames it. A mount failure on a nonblank partition leaves its contents intact.
+
+At 115200 baud the serial port sends a readable label at playback start and on repeats. **New in 1.1**, completion or a cut emits `STOP`. Console can request optional mouth events with RS SAM US. The reply is RS SAM:code US with a dash for silence. Factory and synth mouth shapes are estimates from formants and noise.
+
+Editor requests are newline-terminated with an `MEA ` prefix. Responses use RS, `MEA `, payload, US. Commands include `INFO`, `READ U1 1`, `PREVIEW hex`, `STOP`, `BEGIN U1`, `PUT U1 1 labelHex glyphHex` and `SAVE U1`. Stage all ten slots, using a dash in both fields for an empty slot.
 
 ## Build
 
@@ -31,8 +48,11 @@ The output is `.pio/build/pico/firmware.uf2`. The platform revision in `platform
 | `src/audio.cpp` | Playback, effects, PWM output and USB serial |
 | `src/main.cpp` | Panel, gate, encoder and display |
 | `src/talko_startup.h` | Spoken version, display digits and rear LED sequence |
+| `src/phrase.cpp` and `third_party/emy/phon40.h` | Glyph interpreter and phoneme data |
+| `src/user_banks.cpp` and `src/user_bank_storage.cpp` | Serial transactions and LittleFS persistence |
+| `GUI/` | Browser editor and French pronunciation suggestions |
 
-At startup, the voice says « un point zéro ». The display shows 1, the dot, then 0. The rear LED flashes once in red and once in blue.
+Run `tests/check.sh` with a C++17 compiler and AddressSanitizer/UBSan for display timing, all 40 audio records, maximum phrase size, gate steps and bank transactions with simulated flash.
 
 ## Credits and licensing
 

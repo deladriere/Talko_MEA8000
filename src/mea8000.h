@@ -26,6 +26,15 @@ public:
   void controls(uint16_t speedQ8, uint16_t pitchQ8, uint16_t formantQ8 = 256,
                 bool freeze = false);
   void voiceEffect(VoiceEffect effect, uint16_t amount);
+  // Approximate vowel for recordings without phoneme boundaries.
+  uint8_t mouthPose() const {
+    if ((!synth_ && !amplitude_ && !holding_) || (synth_ && !synthEnvelope_)) return 39;
+    if (noise_ && !holding_) return 25;
+    const int f1 = filters_[0].frequency, f2 = filters_[1].frequency;
+    if (f2 > 1650) return f1 < 410 ? 2 : 5;
+    if (f1 > 580) return 0;
+    return f2 < 1100 ? (f1 < 400 ? 8 : 3) : 1;
+  }
   unsigned framesRead() const { return unsigned(offset_ / 4); }
   uint32_t framePosition() const { return position_; }
   unsigned pitchHz() const { return unsigned(pitch_); }

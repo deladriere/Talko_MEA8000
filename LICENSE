@@ -1,6 +1,6 @@
 Scope
 
-The MIT license below applies to the original Polaxis firmware and documentation to the extent that Jean-Luc Deladrière owns the rights. The embedded vocabulary in src/banks.cpp and third-party contributions have separate terms described in THIRD_PARTY_NOTICES.md.
+The MIT license below applies to the original Polaxis firmware, editor and documentation to the extent that Jean-Luc Deladrière owns the rights. The embedded vocabulary in src/banks.cpp and third_party/emy/phon40.h and third-party contributions have separate terms described in THIRD_PARTY_NOTICES.md.
 
 MIT License
 

@@ -1,172 +1,127 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Talko MEA8000 user manual</title><style>body{font:17px/1.65 system-ui,sans-serif;color:#222;max-width:1000px;margin:48px auto;padding:0 24px}h1,h2,h3{line-height:1.25}h2{margin-top:2.4em}h3{margin-top:1.7em}table{border-collapse:collapse;width:100%;font-size:15px}td,th{border:1px solid #ccc;text-align:left;vertical-align:top;padding:10px}th{background:#f4f4f4}figure{margin:24px 0;overflow-x:auto}a{color:#1658a0}@media print{body{font-size:11pt;margin:0;max-width:none}h2,h3{break-after:avoid}tr{break-inside:avoid}}</style><body><h1>Talko MEA8000 user manual</h1>
-<p>Talko MEA8000 brings the character of the Philips MEA8000 speech synthesizer to Talko 2. Play French and English speech, explore Emy syllables, and turn the Formant bank into a live vowel synthesizer.</p>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Talko MEA8000 user manual</title><style>body{font:17px/1.65 system-ui,sans-serif;color:#222;max-width:1000px;margin:48px auto;padding:0 24px}h1,h2,h3{line-height:1.25}h2{margin-top:2.4em}h3{margin-top:1.7em}table{border-collapse:collapse;width:100%;font-size:15px}td,th{border:1px solid #ccc;text-align:left;vertical-align:top;padding:10px}th{background:#f4f4f4}figure{margin:24px 0;overflow-x:auto}a{color:#1658a0}@media print{body{font-size:11pt;margin:0;max-width:none}h2,h3{break-after:avoid}tr{break-inside:avoid}}.callout.tip{border-left:4px solid #994600;background:#fff5e8;padding:4px 20px;margin:22px 0}code{background:#eee;padding:2px 4px}</style><body><h1>Talko MEA8000 user manual</h1>
 
-<p><strong>Version 1.0.</strong> These instructions cover the Talko MEA8000 firmware for Talko 2 (RP2040), with fourteen banks, 258 speech selections, and a continuous Formant synth.</p>
+<p><strong>Firmware 1.1 for Talko 2.</strong> Play 258 French and English speech sounds across 13 factory speech banks. Bank 9 turns Talko into a live vowel synth. <a href="https://www.polaxis.be/talko-alternative-firmwares/">Install from the Talko App Store</a>.</p>
 
-<h2>Play your first word</h2>
+<div class="wp-block-group callout tip">
+<p><strong><mark style="background-color:rgba(0, 0, 0, 0);color:#994600" class="has-inline-color">New in MEA8000 1.1</mark></strong><br>Save up to <strong>50 of your own phrases</strong> in banks <strong>U1 to U5</strong>. Use a slash to play a phrase one syllable per gate. <a href="https://deladriere.github.io/Talko_MEA8000/GUI/">Open the vocabulary editor</a>.</p>
+</div>
 
-<ol>
+<p><strong>Hear your first word.</strong> Select bank <strong>0</strong>, turn SOUND fully left, set PITCH and SPEED to noon, and put MODE to the left. Press SPEAK for <strong>BONJOUR</strong>.</p>
 
-<li>Connect Talko’s audio output to your mixer or modular system.</li>
+<h2 class="wp-block-heading">Save your first phrase</h2>
 
-<li>Select <strong>bank 0</strong> with the encoder. Turn <strong>SOUND</strong> fully counterclockwise to select <strong>BONJOUR</strong>.</li>
+<p><a href="https://deladriere.github.io/Talko_MEA8000/GUI/"><strong>Open the vocabulary editor</strong></a> in desktop Chrome or Edge. Connect Talko 2 by USB. If Console or a serial monitor has the port open, disconnect it first.</p>
 
-<li>Put <strong>MODE</strong> in the left position. Start with <strong>SPEED</strong> and <strong>PITCH</strong> near noon, and <strong>FX</strong> fully counterclockwise.</li>
+<ol class="wp-block-list">
+<li>Click <strong>Connect</strong> and select <strong>Talko 2 MEA8000 1.1</strong>. The editor reads the selected bank. Empty slots before connection do not tell you what is on the module.</li>
 
-<li>Press <strong>SPEAK</strong>, or trigger <strong>GATE IN</strong>. Turn SOUND to choose another entry. SPEED and PITCH remain live while the word plays.</li>
+<li>Choose a bank from <strong>U1 to U5</strong> and an empty slot from <strong>01 to 10</strong>. Type <strong>Bonjour</strong> in <strong>Phrase or slot name</strong> and click <strong>Suggest glyphs</strong>. You should see <code>bOjwr</code>.</li>
 
+<li>Click <strong>Preview</strong> to listen through the Talko audio output. Edit the glyphs until the pronunciation sounds right. Use <strong>Stop</strong> to end the preview.</li>
+
+<li>Release ERROR and wait for playback to finish. Click <strong>Save bank</strong> to write all ten slots in the selected bank. The phrases stay on the module after you unplug USB or switch off the power.</li>
 </ol>
 
-<h2>Use the encoder and display</h2>
+<p><strong>Try the examples.</strong> Choose an empty bank and click <strong>Load examples</strong>. This replaces the ten slots in the editor. Preview a few sounds before saving. An asterisk marks a bank with unsaved edits. <strong>Read bank</strong> reloads the copy on the module.</p>
 
-<figure><table><thead><tr><th scope="col">Decimal point</th><th scope="col">Page</th><th scope="col">What to do</th></tr></thead><tbody><tr><td>Off</td><td>Banks</td><td>Turn the encoder to select banks 0 to 9, then C, E, b and n. Turn SOUND to select an entry.</td></tr><tr><td>Steady</td><td>Effects</td><td>Tap the encoder to enter FX. Turn it to select an effect, then turn the FX knob clockwise to hear it. Tap again to return to banks; the effect stays selected.</td></tr></tbody></table></figure>
+<h2 class="wp-block-heading">Play the user banks</h2>
 
-<p>The encoder stops at both ends of the bank and FX lists. At power on, Talko starts in bank 0 with FX off.</p>
+<p>Turn the encoder past <strong>n</strong>. A short <strong>U</strong> introduces the user banks. As you turn, the digit changes immediately. After one second the display alternates between <strong>U</strong> and the bank number. The dot stays off until you select FX.</p>
 
-<h2>MODE switch: gate response</h2>
+<p>Use <strong>SOUND</strong> or its CV input to choose one of ten positions. Fully left selects slot 01 and fully right selects slot 10. An empty slot is silent. Press <strong>SPEAK</strong> or send a gate to play. PITCH, SPEED, FX and ERROR work as they do with factory speech.</p>
 
-<figure><table><thead><tr><th scope="col">Switch position</th><th scope="col">Speech banks 0 to 8, C, E, b and n</th><th scope="col">Formant bank 9</th></tr></thead><tbody><tr><td>Left</td><td>A trigger plays the selected entry to its end. A new trigger received while it is playing is ignored.</td><td>A trigger plays a half-second synth note, followed by a short release.</td></tr><tr><td>Middle</td><td>Hold SPEAK or maintain an incoming gate to play the entry. Releasing the button or gate cuts it. It ends naturally if the entry finishes first.</td><td>Sustain while SPEAK or the incoming gate is held, then release smoothly.</td></tr><tr><td>Right</td><td>Repeat the selected entry while SPEAK or the incoming gate is held. Release to stop.</td><td>One trigger starts a drone. The next trigger releases it.</td></tr></tbody></table></figure>
+<p><strong>One vowel per gate.</strong> Try slot 07 of the examples, or enter <code>a/e/i/o/u</code>. Set MODE to the left and press SPEAK six times, letting each vowel finish. You will hear a, e, i, o, u, then a again. The slash marks where Talko waits for the next trigger. Preview plays the whole line without waiting.</p>
 
-<p>On bank 9, changing MODE or selecting another bank stops the active synth note or drone. Each MODE change shows a reminder for 550 ms: S/G/r for speech, or 1/G/d for synth, before returning to the bank/FX display.</p>
+<p>In Gate mode, releasing the gate cuts the current fragment. In Repeat mode, holding the gate loops that fragment. Change bank or mode to start again at the first fragment.</p>
 
-<h2>Use the panel controls</h2>
+<h2 class="wp-block-heading">Shape the pronunciation</h2>
 
-<figure><table><thead><tr><th scope="col">Control</th><th scope="col">Speech banks 0 to 8, C, E, b and n</th><th scope="col">Formant bank 9</th></tr></thead><tbody><tr><td>SOUND</td><td>Choose an entry within the bank.</td><td>Set the vowel centre: Oo, Oh, Ah, Eh, Ee.</td></tr><tr><td>SPEED</td><td>Turn from half speed at fully left to the original timing at noon and eight times normal speed at fully right.</td><td>Set automatic vowel motion: stopped fully left, then slow to fast clockwise.</td></tr><tr><td>PITCH</td><td>Change excitation pitch from about half to double. Near noon uses the stored starting pitch.</td><td>Play a continuous pitch from 55 to 880 Hz, about 220 Hz at noon.</td></tr><tr><td>FX</td><td>F/o/h: amount, dry fully left. b: downward bend left, neutral at noon, upward bend right.</td><td>The same effect control applies to the live synth.</td></tr></tbody></table></figure>
+<p>A glyph is a character that tells Mea which sound to play. Uppercase and lowercase matter. In <code>bOjwr</code>, <code>O</code> makes the nasal sound in <em>bon</em> and <code>w</code> makes the <em>ou</em> in <em>jour</em>. Use <strong>Phonemes and pauses</strong> to insert sounds at the cursor.</p>
 
-<h2>Play the live Formant bank</h2>
+<p>French suggestions are approximate. Spell numbers out in words. To keep a short name and suggest a longer pronunciation, enter the words in <strong>French text</strong> before clicking <strong>Suggest glyphs</strong>. Talko stores the name (32 UTF-8 bytes) and up to 128 glyphs. The optional French text stays in the editor.</p>
 
-<ol>
+<figure class="wp-block-table"><table><thead><tr><th scope="col">Glyph</th><th scope="col">What you hear</th></tr></thead><tbody><tr><th scope="row"><code>'</code> <code>_</code> <code>=</code></th><td>Raise, lower or reset the pitch change for the sounds that follow.</td></tr>
+<tr><th scope="row"><code>+</code> <code>-</code></th><td>Lengthen or shorten the following sounds.</td></tr>
+<tr><th scope="row"><code>?</code></th><td>Switch whisper on or off.</td></tr>
+<tr><th scope="row"><code>;</code> <code>.</code> or space</th><td>At normal speed, a semicolon pauses for 32 ms. A period or space pauses for 64 ms.</td></tr>
+<tr><th scope="row"><code>/</code></th><td>Wait for another trigger. A leading slash makes the first trigger a rest.</td></tr></tbody></table></figure>
 
-<li>Select <strong>bank 9</strong>, put MODE in the middle, and turn FX fully counterclockwise.</li>
+<h2 class="wp-block-heading">Back up and import phrases</h2>
 
-<li>Put SOUND and PITCH near noon. Hold SPEAK, or maintain a gate, to hear a sustained vowel.</li>
+<p>Use <strong>Export TXT</strong> to keep a copy of the selected bank before replacing it or changing firmware. <strong>Import TXT</strong> accepts these backups and original Mea SD text files with one line per slot. Fourteen lines starting at U1 fill U1 and use the first four slots of U2. Check the banks named in the prompt before replacing their drafts. Unknown glyphs become pauses after confirmation. Save each changed bank separately.</p>
 
-<li>Sweep SOUND through <strong>Oo → Oh → Ah → Eh → Ee</strong>.</li>
+<h2 class="wp-block-heading">Knobs, buttons and bank selector</h2>
 
-<li>Turn SPEED clockwise to add automatic movement around the SOUND position. Fully left holds a steady vowel.</li>
+<figure class="wp-block-table"><table><thead><tr><th scope="col">Control</th><th scope="col">What it does</th></tr></thead><tbody><tr><th scope="row">Encoder</th><td>Turn to select a bank. Press to switch between banks (dot off) and effects (dot on). On the effects page, turn to choose an effect.</td></tr>
+<tr><th scope="row">SOUND</th><td>Select a factory sound or one of ten user slots from left to right. In bank 9, sweep continuously through Oo, Oh, Ah, Eh and Ee.</td></tr>
+<tr><th scope="row">PITCH</th><td>Tune the voice from half to double its original pitch, with the original at noon. Bank 9 covers 55 to 880 Hz.</td></tr>
+<tr><th scope="row">SPEED</th><td>Speech runs at half speed fully left, original speed at noon, and eight times speed fully right. In bank 9, fully left holds a steady vowel. Turn clockwise to add movement.</td></tr>
+<tr><th scope="row">FX</th><td>Set the amount of the selected effect. Bend has its neutral point at noon.</td></tr>
+<tr><th scope="row">SPEAK / GATE IN</th><td>Press SPEAK or send a gate to play the selected sound. The MODE switch sets how it responds.</td></tr>
+<tr><th scope="row">ERROR</th><td>Hold during a word to sustain a single speech frame as a note. The display flickers. PITCH tunes the note. SPEED up to noon keeps it steady, and above noon adds flutter. In bank 9, ERROR holds the current vowel.</td></tr></tbody></table></figure>
 
-<li>Hold ERROR to hold the vowel as a note. Turn PITCH to play it, or turn SPEED past noon to add flutter. Release ERROR to resume normal movement. Release SPEAK or the gate to release the note.</li>
+<h2 class="wp-block-heading">MODE switch</h2>
 
-</ol>
+<p>The display briefly shows the symbol for the new mode when you move the switch.</p>
 
-<p>SPEED sets a motion rate of about 0.15 to 12 cycles per second. The movement spans one vowel position either side of SOUND and reflects at the ends. SOUND itself follows a short fixed glide. Use right MODE for a latched drone and left MODE for short notes.</p>
+<figure class="wp-block-table"><table><thead><tr><th scope="col">Position</th><th scope="col">Speech banks</th><th scope="col">Bank 9 synth</th></tr></thead><tbody><tr><th scope="row">Left</th><td><strong>S</strong> · Play the whole word.</td><td><strong>1</strong> · Play a half-second note.</td></tr>
+<tr><th scope="row">Middle</th><td><strong>G</strong> · Play until the word ends or you release the gate.</td><td><strong>G</strong> · Sustain while held.</td></tr>
+<tr><th scope="row">Right</th><td><strong>r</strong> · Repeat while held.</td><td><strong>d</strong> · Trigger once for a drone, again to release it.</td></tr></tbody></table></figure>
 
-<h2>Use the ERROR button</h2><p>While ERROR is held, the current display glyph flickers with sharp brightness dips and brief blackouts. Release it to restore normal brightness. The bank/FX decimal-point meaning is preserved.</p>
+<p>In speech modes <strong>G</strong> and <strong>r</strong>, holding ERROR keeps the note sounding after you release SPEAK or the gate. Release ERROR to end it. If the gate is still high, the word continues.</p>
 
-<p><strong>Speech banks:</strong> press ERROR during a word to sustain that instant as a note. Turn PITCH to play the note while holding ERROR. A captured consonant keeps some hiss. Set SPEED at noon or lower for a steady note, then turn it past noon to add flutter. FX stays live. In G/r modes the hold continues after SPEAK/GATE is released. Release ERROR to resume if the gate is held, or stop if it is off.</p>
+<h2 class="wp-block-heading">Effects</h2>
 
-<p><strong>Formant bank 9:</strong> hold ERROR to sustain the current vowel and pause its bend. Turn PITCH to tune the note, adjust FX, or turn SPEED above noon for flutter. Releasing a gated synth note still works while ERROR is held.</p>
+<p>Press the encoder so the dot lights, turn to pick an effect, then use the FX knob. For Formant, Ring and Whisper, fully left is dry.</p>
 
-<h2>Sound banks</h2>
+<figure class="wp-block-table"><table><thead><tr><th scope="col">Symbol</th><th scope="col">Effect</th><th scope="col">FX knob</th></tr></thead><tbody><tr><th scope="row">–</th><td>Off</td><td>Original voice.</td></tr>
+<tr><th scope="row">F</th><td>Formant</td><td>Turn clockwise to raise the formants and brighten the vowel.</td></tr>
+<tr><th scope="row">o</th><td>Ring modulation</td><td>Turn clockwise to blend in a metallic tone.</td></tr>
+<tr><th scope="row">b</th><td>Bend</td><td>Left bends down, noon is neutral, right bends up. Trigger a fresh word to hear the full bend.</td></tr>
+<tr><th scope="row">h</th><td>Whisper</td><td>Turn clockwise to blend in breath and hiss.</td></tr></tbody></table></figure>
 
-<p>The entries below follow the <strong>SOUND</strong> knob from fully counterclockwise to fully clockwise. Banks 0 to 8 contain 214 speech entries. Bank C adds 20 Citroën words for machines and controls. Bank E adds 20 electronics words. Banks b and n each contain two words. Bank 9 is generated continuously through the same MEA8000 engine.</p>
+<h2 class="wp-block-heading">Vocabulary in SOUND order</h2>
 
-<h3>Bank 0: French words (16)</h3>
+<p>Each bank reads from fully left to fully right. In the two-word banks <strong>b</strong> and <strong>n</strong>, the selection changes near noon.</p>
 
-<p>BONJOUR, MERCI, OUI, BRAVO, ECOUTE, PARLER, MAINTENANT, ENCORE, SON, NOTE, MIDI, TEMPS, QUESTION, REPONSE, EXACTE, RECOMMENCE</p>
+<p><strong>0 · French words (16)</strong><br>BONJOUR, MERCI, OUI, BRAVO, ECOUTE, PARLER, MAINTENANT, ENCORE, SON, NOTE, MIDI, TEMPS, QUESTION, REPONSE, EXACTE, RECOMMENCE</p>
 
-<h3>Bank 1: French numbers (11)</h3>
+<p><strong>1 · French numbers (11)</strong><br>ZERO, UN, DEUX, TROIS, QUATRE, CINQ, SIX, SEPT, HUIT, NEUF, DIX</p>
 
-<p>ZERO, UN, DEUX, TROIS, QUATRE, CINQ, SIX, SEPT, HUIT, NEUF, DIX</p>
+<p><strong>2 · French vowels (12)</strong><br>a, e, i, oo, u, eh, ee, oh, A, I, O, W</p>
 
-<h3>Bank 2: French vowels (12)</h3>
+<p><strong>3 · Consonants (18)</strong><br>b, d, f, g, j, k, l, m, n, p, R, r, s, t, v, z, ch, N</p>
 
-<p>a, e, i, oo, u, eh, ee, oh, A, I, O, W</p>
+<p><strong>4 · English numbers (11)</strong><br>0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10</p>
 
-<h3>Bank 3: Consonants (18)</h3>
+<p><strong>5 · English radio alphabet (26)</strong><br>ALPHA, BRAVO, CHARLIE, DELTA, ECHO, FOXTROT, GOLF, HOTEL, INDIA, JULIET, KILO, LIMA, MICHAEL, NOVEMBER, OSCAR, PAPA, QUEBEC, ROMEO, SIERRA, TANGO, UNIFORM, VICTOR, WHISKY, X-RAY, YANKEE, ZULU</p>
 
-<p>b, d, f, g, j, k, l, m, n, p, R, r, s, t, v, z, ch, N</p>
+<p><strong>6 · English extras (20)</strong><br>ELEVEN, TWELVE, HUNDRED, TELEPHONE, NUMBER, CODE, AND, THIRTEEN, FOURTEEN, FIFTEEN, SIXTEEN, SEVENTEEN, EIGHTEEN, NINETEEN, TWENTY, THIRTY, FORTY, FIFTY, TELEPHONE NUMBER, ONE HUNDRED</p>
 
-<h3>Bank 4: English numbers (11)</h3>
+<p><strong>7 · Emy syllables (76)</strong><br>AIL, AN, BE, BL, BLE, BR, BRE, CE, CH, CL, CLE, CR, CT, DE, DR, DRE, EU, ET, AI, EIL, EUIL, FL, FLE, FR, FRE, GE, GL, GLE, GN, GNE, GR, GRE, IA, IÉ, IEN, IE, ILLE, IN, IO, ION, JE, LE, ME, NE, AU, OI, OIN, ON, OU, OUIL, PE, PL, PLE, PR, PRE, PS, PT, RE, SE, SIO, SP, ST, STR, STRE, TE, TION, TR, TRE, UI, VE, VR, VRE, XE, GZ, ZE, ZIO</p>
 
-<p>0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10</p>
+<p><strong>8 · French phrases and commands (24)</strong><br>AU REVOIR, ATTENTION, S'IL VOUS PLAIT, VOICI, VOILA, DEBUT, ARRET, GAUCHE, DROITE, CHOIX, CHOISI, SELECTIONNEE, FAIS, DONNE, PRENDRE, QU EST CE, ADDITIONNE, AFFICHE, AJOUTE, DIMINUE, FREINE, LENTEMENT, RECULE, SYNTHESE</p>
 
-<h3>Bank 5: English radio alphabet (26)</h3>
+<p><strong>9 · Live Formant synth</strong><br>Oo → Oh → Ah → Eh → Ee. SOUND blends between the vowels.</p>
 
-<p>ALPHA, BRAVO, CHARLIE, DELTA, ECHO, FOXTROT, GOLF, HOTEL, INDIA, JULIET, KILO, LIMA, MICHAEL, NOVEMBER, OSCAR, PAPA, QUEBEC, ROMEO, SIERRA, TANGO, UNIFORM, VICTOR, WHISKY, X-RAY, YANKEE, ZULU</p>
+<p><strong>C · Citroën machine vocabulary (20)</strong><br>MOTEUR, MARCHE, ARRÊT, COMMANDE, TRANSMISSION, AUTOMATIQUE, TENSION, PRESSION, NIVEAU, MINIMUM, MESURE, TEST, TERMINÉ, SYSTÈME, PANNE, ALARME, CODE D'ACCÈS, INCORRECT, PAROLE, SYNTHÉTISEUR</p>
 
-<h3>Bank 6: English extras (20)</h3>
+<p><strong>E · Électronique (20)</strong><br>NUMÉRIQUE, VOLUME, HAUTEUR, PUISSANCE, ÉLECTRICITÉ, MONOCHROME, CASSETTE, DISQUETTE, INTERRUPTEUR, COMPTEUR, BLOCAGE, CLAVIER, CURSEUR, JOYSTICK, ÉCRAN, LECTEUR, MAGNÉTOPHONE, ANALYSE, PROFONDEUR, LUMIÈRE</p>
 
-<p>ELEVEN, TWELVE, HUNDRED, TELEPHONE, NUMBER, CODE, AND, THIRTEEN, FOURTEEN, FIFTEEN, SIXTEEN, SEVENTEEN, EIGHTEEN, NINETEEN, TWENTY, THIRTY, FORTY, FIFTY, TELEPHONE NUMBER, ONE HUNDRED</p>
+<p><strong>b · Binaire (2)</strong><br>ZÉRO, UN</p>
 
-<h3>Bank 7: Emy syllables (76)</h3>
+<p><strong>n · Oui / Non (2)</strong><br>OUI, NON</p>
 
-<p>AIL, AN, BE, BL, BLE, BR, BRE, CE, CH, CL, CLE, CR, CT, DE, DR, DRE, EU, ET, AI, EIL, EUIL, FL, FLE, FR, FRE, GE, GL, GLE, GN, GNE, GR, GRE, IA, IÉ, IEN, IE, ILLE, IN, IO, ION, JE, LE, ME, NE, AU, OI, OIN, ON, OU, OUIL, PE, PL, PLE, PR, PRE, PS, PT, RE, SE, SIO, SP, ST, STR, STRE, TE, TION, TR, TRE, UI, VE, VR, VRE, XE, GZ, ZE, ZIO</p>
+<p><strong>U1 to U5 · User phrases</strong><br>Ten slots per bank in SOUND order, from 01 to 10.</p>
 
-<h3>Bank 8: French phrases and commands (24)</h3>
+<h2 class="wp-block-heading">Install or update the firmware</h2>
 
-<p>AU REVOIR, ATTENTION, S&#x27;IL VOUS PLAIT, VOICI, VOILA, DEBUT, ARRET, GAUCHE, DROITE, CHOIX, CHOISI, SELECTIONNEE, FAIS, DONNE, PRENDRE, QU EST CE, ADDITIONNE, AFFICHE, AJOUTE, DIMINUE, FREINE, LENTEMENT, RECULE, SYNTHESE</p>
+<p>Disconnect the vocabulary editor first. Open the <a href="https://www.polaxis.be/talko-alternative-firmwares/">Talko App Store</a>, find <strong>Talko MEA8000</strong> and choose <strong>Install</strong>. Follow the installer to select the RPI-RP2 drive. At startup, version 1.1 displays <strong>1</strong>, a dot, then <strong>1</strong> and says <em>un point un</em>.</p>
 
-<h3>Bank 9: Live Formant synth</h3>
+<p>For a manual installation, choose <strong>Download UF2</strong> on the same card. Hold BOOTSEL, press and release RESET, then release BOOTSEL. Copy the UF2 to <strong>RPI-RP2</strong> and let Talko restart.</p>
 
-<p>Continuous vowel synthesis: Oo → Oh → Ah → Eh → Ee. See the Formant-bank instructions above.</p>
+<h2 class="wp-block-heading">Source and credits</h2>
 
-<h3>Bank C — Citroën</h3>
-
-<p>Turn the encoder one click above 9 to reach C. Turn SOUND clockwise for MOTEUR, MARCHE, ARRÊT, COMMANDE, TRANSMISSION, AUTOMATIQUE, TENSION, PRESSION, NIVEAU, MINIMUM, MESURE, TEST, TERMINÉ, SYSTÈME, PANNE, ALARME, CODE D'ACCÈS, INCORRECT, PAROLE, SYNTHÉTISEUR. Trigger adjacent words for TRANSMISSION AUTOMATIQUE, NIVEAU MINIMUM, TEST TERMINÉ or CODE D’ACCÈS INCORRECT. Hold ERROR during a word and turn PITCH to sustain it as a note.</p>
-
-<h3>Bank E — Électronique</h3>
-
-<p>Turn the encoder one click past C. The SOUND knob selects NUMÉRIQUE, VOLUME, HAUTEUR, PUISSANCE, ÉLECTRICITÉ, MONOCHROME, CASSETTE, DISQUETTE, INTERRUPTEUR, COMPTEUR, BLOCAGE, CLAVIER, CURSEUR, JOYSTICK, ÉCRAN, LECTEUR, MAGNÉTOPHONE, ANALYSE, PROFONDEUR, LUMIÈRE, in that order. VOLUME uses the electronics recording from BLOC 14. For a phrase, trigger ÉCRAN and then MONOCHROME.</p>
-
-<h3>Banks b and n — Binaire and Oui / Non</h3>
-
-<p>Turn one click past E for <strong>b</strong>. With SOUND on the left, trigger ZÉRO. With SOUND on the right, trigger UN. One more click selects <strong>n</strong>, with OUI on the left and NON on the right. The selection changes near noon.</p>
-
-<p>Bank 5 retains the historical radio alphabet from the source, including <strong>MICHAEL</strong> for M. Bank 6 combines the original extra words with number prefixes and suffixes, plus TELEPHONE NUMBER and ONE HUNDRED. These additions are assembled from MEA8000 frames. This version contains French and English material; it has no German vocabulary bank.</p>
-
-<h2>Effects</h2>
-
-<p>Tap the encoder to enter the FX page, select an effect, then turn the FX knob clockwise. The decimal point stays on while the FX page is selected. Formant, Ring and Whisper are dry fully counterclockwise. Bend is neutral around noon; turn left for down and right for up.</p>
-
-<figure><table><thead><tr><th scope="col">Display</th><th scope="col">Effect</th><th scope="col">What it does</th></tr></thead><tbody><tr><td>-</td><td>Off</td><td>Dry MEA8000 sound.</td></tr><tr><td>F</td><td>Formant</td><td>Raise the formant frequencies, up to about 1.75 times their original values.</td></tr><tr><td>o</td><td>Ring modulation</td><td>Blend in ring modulation as the carrier rises from about 30 to 1000 Hz.</td></tr><tr><td>b</td><td>Bend</td><td>Turn left for a downward pitch bend, leave near noon for the natural voice, or turn right for an upward bend. Full depth reaches one octave.</td></tr><tr><td>h</td><td>Whisper</td><td>Blend voiced excitation toward noise before the formant filters.</td></tr></tbody></table></figure>
-
-<p><strong>b is the combined down/up bend.</strong> Robot has been removed. There is no delay or reverb effect in this firmware.</p>
-
-<p>To hear the full bend, turn FX away from noon and trigger a fresh word or note. A sustained synth note settles at its final bend pitch. Return FX to noon for the natural voice.</p>
-
-<p>PITCH remains live. In bank 9, SPEED also influences the Bend attack time; with automatic vowel motion stopped, the bend takes about 250 ms. Effects can be changed during a note.</p>
-
-<h2>Read labels over USB serial</h2>
-
-<p>Connect a USB data cable and open Talko’s serial port at <strong>115200 baud</strong>. The device identifies itself as <strong>Talko 2 MEA8000 1.0</strong>. Talko sends the spoken label on its own line when the word starts. The last word stays visible in Console’s Words display after playback ends. Each repeat sends the label again. Mode and debug data are not printed normally; diagnostics require an explicit request or debug 1.</p>
-
-<p>The firmware provides serial diagnostics. It does not provide MIDI control or the playback-aligned phoneme mouth animation used by the S.A.M. firmware. Close a serial monitor before another application connects to the same port.</p>
-
-<h2>Install or switch firmware</h2>
-
-<p>Download <a href="https://github.com/deladriere/Talko_MEA8000/releases/download/v1.0/Talko_MEA8000-1.0.uf2">Talko_MEA8000-1.0.uf2</a> for <strong>Talko 2 (RP2040)</strong> and keep a copy of the standard firmware for switching back.</p>
-
-<ol>
-
-<li>Connect Talko using a USB data cable.</li>
-
-<li>Hold <strong>BOOTSEL</strong>, press and release <strong>RESET</strong>, then release BOOTSEL after a second or two.</li>
-
-<li>Copy the UF2 to the <strong>RPI-RP2</strong> drive. Leave USB connected until the copy finishes and Talko restarts.</li>
-
-<li>Check the spoken and displayed <strong>1 point 0</strong> version. To switch back, repeat these steps using the standard Talko 2 UF2.</li>
-
-</ol>
-
-<p>For board access and the standard firmware download, see the <a href="https://www.polaxis.be/talko-2-user-manual/">Talko 2 user manual</a>.</p>
-
-<h2>Startup and idle display</h2>
-
-<p>At startup, the front display shows <strong>1</strong>, the decimal point, then <strong>0</strong>. The voice says « un point zéro ». The rear LED flashes red once, then blue once.</p>
-
-<p>After five idle minutes, a moving display segment replaces the bank or FX page. Turn a knob or the encoder, press a panel button or send a gate to wake it. Active audio or a held ERROR button keeps the display awake.</p>
-
-<h2>Troubleshooting</h2>
-
-<figure><table><thead><tr><th scope="col">What you hear</th><th scope="col">What to check</th></tr></thead><tbody><tr><td>No obvious FX</td><td>Enter the FX page, select an effect and turn FX clockwise. F/o/h are dry fully left; b is neutral at noon.</td></tr><tr><td>b makes no change</td><td>Noon is neutral. Turn left or right and trigger a fresh word/note.</td></tr><tr><td>No vowel movement in bank 9</td><td>Put MODE in the middle, hold SPEAK, set SOUND near noon and turn SPEED clockwise. Fully left stops automatic motion.</td></tr><tr><td>ERROR makes little change on speech</td><td>Hold ERROR during a vowel and turn PITCH to hear it sing. Turn SPEED past noon to hear flutter.</td></tr><tr><td>The synth keeps sounding after a trigger</td><td>Right MODE is a latched drone. Trigger once more to release it, or select another bank.</td></tr></tbody></table></figure>
-
-<p><a href="https://www.polaxis.be/talko-alternative-firmwares/">Talko App Store</a> · <a href="https://github.com/deladriere/Talko_MEA8000">Talko MEA8000 source code</a></p>
-
-<h2>Source and attribution</h2>
-
-<p>The MEA8000 engine is adapted from <a href="https://github.com/mamedev/mame/blob/master/src/devices/sound/mea8000.cpp">Antoine Miné’s MEA8000 emulation in MAME</a>, released under BSD-3-Clause. The Talko adaptation adds RP2040 audio, panel controls, stored banks, live pitch/speed/formant controls and the Formant synth.</p>
-
-<p>The historical speech data come from the Arno Jacobs collection, Techni-Musique vocabulary, Polaxis Emy/Mea tables and the Citroën archive. See the <a href="../THIRD_PARTY_NOTICES.md">source credits and licensing notes</a>.</p>
+<p>The voice engine is adapted from Antoine Miné’s MEA8000 emulation for MAME. The speech banks draw on Arno Jacobs’s collection, the Polaxis Emy tables, Techni-Musique et Parole Informatique and the Citroën archive. A companion Citroën image credits Jacky Ruel for <em>ALARME 2.0</em> (1988). <a href="https://github.com/deladriere/Talko_MEA8000">Firmware source</a> · <a href="https://github.com/deladriere/Talko_MEA8000/blob/v1.1/THIRD_PARTY_NOTICES.md">Full credits and licences</a>.</p>
 
 </body></html>

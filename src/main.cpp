@@ -5,6 +5,7 @@
 #include <hardware/sync.h>
 #include "audio.h"
 #include "banks.h"
+#include "user_banks.h"
 #include "panel_logic.h"
 #include "fx_controls.h"
 #include "speech_hold.h"
@@ -83,7 +84,7 @@ void encoderInterrupt() {
   ++clicks;
   // Limit each click at the interrupt boundary. Reversal at a limit is immediate.
   if (fxPage) fxCursor = boundedClick(fxCursor, movement, unsigned(Effect::Count));
-  else bankCursor = boundedClick(bankCursor, movement, BankCount);
+  else bankCursor = boundedClick(bankCursor, movement, UserBanks::End);
 }
 void drawDisplay(uint8_t mask, uint brightness = DisplayBrightness) {
   static uint16_t previous = 0xffff;
@@ -127,16 +128,25 @@ void display(uint32_t now) {
     level = DisplayBrightness;
   }
   wasError = error.held;
+  static UserDisplay userDisplay;
+  const bool cue = modeCue.active(now);
   if (now - lastActivity >= IdleMs) {
     constexpr uint8_t snake[] = {0,1,6,4,3,2,6,5};
+    userDisplay.hide();
     drawDisplay(1u << snake[(now / 170) % sizeof(snake)], 35);
   } else {
     const uint8_t bank = bankCursor;
-    const uint8_t bankGlyph = bank < CitroenBank ? TalkoStartup::Digits[bank]
-                                              : LetterBankGlyphs[bank - CitroenBank];
-    uint8_t glyph = fxPage ? FxGlyphs[fxCursor] | 0x80 : bankGlyph;
-    if (modeCue.active(now))
-      glyph = modeGlyph(mode, bank == SynthBank) | (fxPage ? 0x80 : 0);
+    uint8_t glyph;
+    if (!cue && !fxPage && UserBanks::contains(bank)) {
+      const uint8_t digit = 1 + bank - UserBanks::First;
+      glyph = userDisplay.prefix(now, digit, clicks) ? 0x3e : TalkoStartup::Digits[digit];
+    } else {
+      userDisplay.hide();
+      if (cue) glyph = modeGlyph(mode, bank == SynthBank) | (fxPage ? 0x80 : 0);
+      else if (fxPage) glyph = FxGlyphs[fxCursor] | 0x80;
+      else glyph = bank < CitroenBank ? TalkoStartup::Digits[bank]
+                                     : LetterBankGlyphs[bank - CitroenBank];
+    }
     drawDisplay(glyph, level);
   }
 }
@@ -156,6 +166,7 @@ void setup() {
   }
   analogReadResolution(12);
   sound.begin(); fx.begin(); speed.begin(); pitch.begin();
+  UserBanks::begin();
   setupAudio();
   TalkoStartup::showVersion(VersionMajor, VersionMinor, startupDisplay, sayStartupPart, startupBusy);
   // Inputs have had ample settling time; sample the actual state before IRQs.
@@ -187,6 +198,7 @@ void loop() {
     if (!audioBenchActive()) stopAudio();
     droneLatched = false;
     mode = rawMode;
+    resetPhrase();
     modeCue.show(now);
     lastActivity = now;
   }
@@ -202,8 +214,9 @@ void loop() {
   }
   setGateActive(gateHeld);
   const uint8_t bank = bankCursor;
-  const bool synth = banks[bank].kind == BankKind::Synth;
+  const bool synth = bank == SynthBank;
   if (bank != lastBank) {
+    resetPhrase();
     if (lastBank == SynthBank && !audioBenchActive()) stopAudio();
     droneLatched = false;
     lastBank = bank;
@@ -226,7 +239,7 @@ void loop() {
       releaseSynth();
       droneLatched = false;
     } else {
-      const uint item = soundItem(sound.value(), banks[bank].count);
+      const uint item = soundItem(sound.value(), UserBanks::bankSize(bank));
       triggerAudio(bank, item, mode);
       if (synth && mode == PlaybackMode::Repeat) droneLatched = true;
     }

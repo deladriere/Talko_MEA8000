@@ -1,5 +1,6 @@
 #include "audio.h"
 #include "banks.h"
+#include "phrase.h"
 #include "mea8000.h"
 #include "fx_controls.h"
 #include "speech_hold.h"
@@ -19,12 +20,21 @@ constexpr uint CarrierCycles = 2;
 constexpr uint RingSize = 1024, RingMask = RingSize - 1;
 constexpr uint PrefillSamples = AudioBlockSamples;
 constexpr uint QueueAheadSamples = AudioBlockSamples * 2;
-constexpr uint8_t StartupBank = BankCount;
+constexpr uint8_t StartupBank = UserBanks::End;
+constexpr uint8_t PreviewBank = StartupBank + 1;
+UserBanks::Slot previewSlot{};
+Phrase::Buffer phrase;
+uint8_t lastUserBank = 0, lastUserItem = 0, beatOffset = 0;
+char userReply[UserBanks::ReplyBytes]{};
+bool mouthEnabled = false;
+uint8_t lastPose = 255, poses[RingSize];
+std::atomic<uint8_t> playedPose{39};
 static_assert(AudioSampleRate == Mea8000::SampleRate);
 struct Request {
   uint32_t epoch;
   uint8_t bank, item;
   PlaybackMode mode;
+  uint8_t offset = 0;
 };
 enum class Event : uint8_t { Play, Done, Cut, Error };
 struct Report {
@@ -67,25 +77,29 @@ void labelAtPlayback(uint16_t label) {
   // stays on core 0; a stalled host must never stall the audio clock.
   queue_try_add(&playbackLabels, &label);
 }
+void finishPlayback() {
+  playedPose.store(39, std::memory_order_relaxed);
+  labelAtPlayback(NoLabel);
+  playing.store(false, std::memory_order_release);
+}
 uint nextDuty() {
   if (!playing.load(std::memory_order_acquire)) return pwmPeriod / 2;
   if (streamEpoch != epoch.load(std::memory_order_relaxed)) {
-    audibleLabel.store(NoLabel, std::memory_order_release);
-    playing.store(false, std::memory_order_release);
+    finishPlayback();
     return pwmPeriod / 2;
   }
   const uint32_t read = readIndex.load(std::memory_order_relaxed);
   const bool done = renderDone.load(std::memory_order_acquire);
   if (read != writeIndex.load(std::memory_order_acquire)) {
     if (labelStarts[read & RingMask]) labelAtPlayback(streamLabel);
+    playedPose.store(poses[read & RingMask], std::memory_order_relaxed);
     const uint duty = duties[read & RingMask];
     readIndex.store(read + 1, std::memory_order_release);
     inUnderrun = false;
     return duty;
   }
   if (done) {
-    audibleLabel.store(NoLabel, std::memory_order_release);
-    playing.store(false, std::memory_order_release);
+    finishPlayback();
   } else {
     underrunSamples.store(underrunSamples.load(std::memory_order_relaxed) + 1,
                           std::memory_order_relaxed);
@@ -112,10 +126,21 @@ bool cancelled(const Request &request) {
 Entry entryFor(const Request &request) {
   if (request.bank == StartupBank)
     return request.item == StartupPointToken ? startupPoint : startupNumbers[request.item];
+  if (request.bank == PreviewBank) return {"Preview", nullptr, 0, 120};
+  if (UserBanks::contains(request.bank))
+    return {UserBanks::slotAt(request.bank, request.item).label, nullptr, 0, 120};
   return banks[request.bank].entries[request.item];
 }
 void render(const Request &request) {
-  const Entry entry = entryFor(request);
+  Entry entry = entryFor(request);
+  const bool preview = request.bank == PreviewBank;
+  const bool custom = preview || UserBanks::contains(request.bank);
+  if (custom) {
+    const auto &slot = preview ? previewSlot : UserBanks::slotAt(request.bank, request.item);
+    entry.bytes = phrase.compile(slot, request.offset, preview);
+    if (!entry.bytes) return; // Rest on a leading or repeated slash.
+    entry.frames = phrase.frames;
+  }
   const bool synth = request.bank < BankCount && banks[request.bank].kind == BankKind::Synth;
   Report report{request, Event::Play};
   if (synth) {
@@ -182,6 +207,8 @@ void render(const Request &request) {
           break;
         }
       }
+      poses[(write + count) & RingMask] = custom
+          ? phrase.poses[engine.framesRead() - 1] : engine.mouthPose();
       int32_t sample = engine.sample();
       if (effect == Effect::Ring && amount) {
         const int32_t wet = int32_t((int64_t(sample) * sine[ringPhase >> 24]) / 32768);
@@ -237,21 +264,59 @@ int formatReport(char *line, size_t size, const Report &report) {
 }
 
 int formatLabel(char *line, size_t size, uint16_t label) {
+  if (label == NoLabel) return snprintf(line, size, "STOP\r\n");
   const Request request{0, uint8_t(label >> 8), uint8_t(label), PlaybackMode::Speech};
   return snprintf(line, size, "%s\r\n", entryFor(request).label);
 }
 
-void readCommands() {
-  static char input[40];
+bool previewAudio(const uint8_t *bytes, uint8_t count) {
+  if (audioBusy() || (effects.load(std::memory_order_relaxed) >> 31)) return false;
+  memcpy(previewSlot.bytes, bytes, count);
+  previewSlot.count = count;
+  const Request r{epoch.load(std::memory_order_relaxed), PreviewBank, 0, PlaybackMode::Speech};
+  return queue_try_add(&requests, &r);
+}
+void readCommands(bool reset = false) {
+  static char input[UserBanks::ReplyBytes];
   static unsigned used = 0;
   static bool overflow = false;
-  for (unsigned count = 0; count < 32 && Serial.available(); ++count) {
+  static unsigned handshake = 0;
+  constexpr char request[] = "\x1eSAM\x1f";
+  if (reset) {
+    handshake = used = 0;
+    overflow = mouthEnabled = false;
+    userReply[0] = 0;
+    UserBanks::disconnect();
+    return;
+  }
+  for (unsigned count = 0; count < 32 && !userReply[0] && Serial.available(); ++count) {
     const int byte = Serial.read();
+    if (byte == request[handshake]) {
+      if (++handshake == sizeof(request) - 1) {
+        handshake = 0;
+        mouthEnabled = true;
+        lastPose = 255;
+      }
+      continue;
+    }
+    handshake = 0;
     if (byte == '\n' || byte == '\r') {
       if (!overflow && used) {
         input[used] = 0;
         unsigned bank, item, speed, pitch, effect, amount, freeze, vowel, rate, held, requestedMode = 0;
-        if (!strcmp(input, "s")) stopAudio();
+        if (!strncmp(input, "MEA ", 4)) {
+          if (!strcmp(input + 4, "STOP")) {
+            stopAudio();
+            resetPhrase();
+            strcpy(userReply, "OK STOP");
+          } else {
+            const bool idle = !audioBusy() && queue_is_empty(&playbackLabels)
+                && !(effects.load(std::memory_order_relaxed) >> 31);
+            UserBanks::command(input + 4, userReply, idle, previewAudio);
+            if (!strcmp(userReply, "OK SAVE")) resetPhrase();
+          }
+        }
+        else if (!strcmp(input, "s")) { stopAudio(); resetPhrase(); }
         else if (!strcmp(input, "?")) requestIdentity = true;
         else if (!strcmp(input, "t")) requestLastReport = true;
         else if (!strcmp(input, "debug 1")) debugEnabled = true;
@@ -290,7 +355,7 @@ void readCommands() {
             stopAudio();
         }
         else if (sscanf(input, "p %u %u %u", &bank, &item, &requestedMode) >= 2 &&
-                 bank < BankCount && item > 0 && item <= banks[bank].count && requestedMode <= 2) {
+                 bank < UserBanks::End && item > 0 && item <= UserBanks::bankSize(bank) && requestedMode <= 2) {
           benchBank = bank; benchMode = PlaybackMode(requestedMode);
           triggerAudio(uint8_t(bank), uint8_t(item - 1), benchMode);
         }
@@ -341,13 +406,23 @@ void loop1() {
   if (queue_try_remove(&requests, &request) && !cancelled(request)) render(request);
   requestActive.store(false, std::memory_order_release);
 }
+void resetPhrase() { beatOffset = 0; }
 void triggerAudio(uint8_t bank, uint8_t item, PlaybackMode mode) {
-  if (bank >= BankCount || item >= banks[bank].count) return;
+  if (bank >= UserBanks::End || item >= UserBanks::bankSize(bank)) return;
+  if (bank != lastUserBank || item != lastUserItem) resetPhrase();
+  lastUserBank = bank;
+  lastUserItem = item;
+  if (UserBanks::contains(bank) && !UserBanks::populated(bank, item)) {
+    stopAudio();
+    return;
+  }
   if (mode == PlaybackMode::Speech && audioBusy()) return;
   stopAudio();
-  if (banks[bank].kind == BankKind::Synth)
+  if (bank == SynthBank)
     synthHeld.store(true,std::memory_order_relaxed);
-  const Request request{epoch.load(std::memory_order_relaxed), bank, item, mode};
+  const Request request{epoch.load(std::memory_order_relaxed), bank, item, mode, beatOffset};
+  if (UserBanks::contains(bank))
+    beatOffset = Phrase::next(UserBanks::slotAt(bank, item), beatOffset);
   Request old;
   queue_try_remove(&requests, &old);
   queue_try_add(&requests, &request);
@@ -386,13 +461,14 @@ bool audioBusy() {
 }
 bool audioBenchActive() { return serialOverride; }
 void serviceConsole() {
-  static char line[256];
+  static char line[UserBanks::ReplyBytes + 12];
   static size_t sent = 0, length = 0;
   static bool connected = false;
   static uint16_t connectionLabel = NoLabel;
   Report report;
   uint16_t label;
   if (!Serial) {
+    if (connected) readCommands(true);
     connected = false;
     debugEnabled = false;
     sent = length;
@@ -421,16 +497,23 @@ void serviceConsole() {
   if (available <= 0) return;
   if (sent == length) {
     int size;
-    if (connectionLabel != NoLabel) {
+    const uint8_t pose = playedPose.load(std::memory_order_relaxed);
+    if (userReply[0]) {
+      size = snprintf(line, sizeof(line), "\x1eMEA %s\x1f", userReply);
+      userReply[0] = 0;
+    } else if (connectionLabel != NoLabel) {
       size = formatLabel(line, sizeof(line), connectionLabel);
       connectionLabel = NoLabel;
     } else if (queue_try_remove(&playbackLabels, &label)) {
       size = formatLabel(line, sizeof(line), label);
+    } else if (mouthEnabled && pose != lastPose) {
+      size = snprintf(line, sizeof(line), "\x1eSAM:%s\x1f", Phrase::mouth(pose));
+      lastPose = pose;
     } else if (requestIdentity) {
       size = snprintf(line, sizeof(line),
           "Talko 2 MEA8000 v%u.%u sample_hz=%u block_samples=%u budget_us=%u "
           "commands: p <bank 0-%u> <item 1-N>, v <vowel pitch rate>, n <0-2>, s=stop\r\n",
-          VersionMajor, VersionMinor, AudioSampleRate, AudioBlockSamples, AudioBlockBudgetUs, unsigned(BankCount - 1));
+          VersionMajor, VersionMinor, AudioSampleRate, AudioBlockSamples, AudioBlockBudgetUs, unsigned(UserBanks::End - 1));
       requestIdentity = false;
     } else if (requestLastReport && haveLastReport) {
       size = formatReport(line, sizeof(line), lastReport);

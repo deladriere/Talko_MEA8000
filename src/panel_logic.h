@@ -62,3 +62,25 @@ private:
   uint8_t previous_ = 0;
   int8_t steps_ = 0;
 };
+
+// A short U marks entry. Subsequent clicks show the digit immediately,
+// including extra clicks at U5. Neither timing phase blocks the panel.
+class UserDisplay {
+public:
+  void hide() { digit_ = 0; }
+  bool prefix(uint32_t now, uint8_t digit, uint32_t clicks) {
+    if (digit != digit_ || clicks != clicks_) {
+      entering_ = digit_ == 0;
+      digit_ = digit;
+      clicks_ = clicks;
+      since_ = now;
+    }
+    const uint32_t elapsed = now - since_;
+    if (elapsed < 1000) return entering_ && elapsed < 100;
+    return (elapsed - 1000) % 1500 < 300;
+  }
+private:
+  uint32_t since_ = 0, clicks_ = 0;
+  uint8_t digit_ = 0;
+  bool entering_ = false;
+};
